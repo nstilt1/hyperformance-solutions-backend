@@ -1,0 +1,3 @@
+[[bin]]
+name = "{{name}}"
+path = "src/main.rs"
