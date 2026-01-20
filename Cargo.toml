@@ -1,0 +1,12 @@
+[workspace]
+members = [
+    "update_content"
+]
+
+[profile.release]
+strip = true
+#debug = true
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

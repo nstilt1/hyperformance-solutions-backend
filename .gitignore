@@ -1,3 +1,5 @@
 /scripting/create_lambda_private.sh
 */target/
 */deploy.sh
+target/
+*/builds
