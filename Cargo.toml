@@ -1,11 +1,14 @@
 [workspace]
 members = [
+    "hf_presign", "shared",
     "update_content"
 ]
+resolver = "3"
 
 [profile.release]
 strip = true
 #debug = true
+debug = false
 opt-level = "z"
 lto = true
 codegen-units = 1
