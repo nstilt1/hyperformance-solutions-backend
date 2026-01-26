@@ -1,3 +1,4 @@
+use aws_config::{BehaviorVersion, Region};
 use base64::Engine as _;
 use lambda_http::{Body, Response, Error};
 use serde_json::Value;
@@ -5,6 +6,27 @@ use serde_json::Value;
 pub use aws_config;
 pub use aws_sdk_s3;
 pub use lambda_http;
+
+use aws_sdk_s3::{Client as S3Client, config::SharedCredentialsProvider};
+
+/// Initializes the region to us-east-1. Minimizes code size.
+fn region() -> Region {
+    Region::new("us-east-1")
+}
+
+/// Initializes the S3 Client with minimal binary size.
+pub async fn init_s3_client() -> S3Client {
+    let creds = aws_config::default_provider::credentials::DefaultCredentialsChain::builder()
+        .build()
+        .await;
+
+    let config = aws_config::SdkConfig::builder()
+        .behavior_version(BehaviorVersion::v2026_01_12())
+        .region(region())
+        .credentials_provider(SharedCredentialsProvider::new(creds))
+        .build();
+    aws_sdk_s3::Client::new(&config)
+}
 
 /// Macro that generates a generic error type.
 #[macro_export]

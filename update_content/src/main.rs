@@ -1,5 +1,4 @@
-use shared::{aws_config, aws_sdk_s3};
-use aws_config::{meta::region::RegionProviderChain, BehaviorVersion, Region};
+use shared::{aws_sdk_s3, init_s3_client};
 use aws_sdk_s3::{
     operation::put_object::PutObjectError, primitives::ByteStream, Client as S3Client,
 };
@@ -79,15 +78,7 @@ async fn function_handler(req: Request) -> Result<Response<Body>, Error> {
         }
     };
 
-    let region_provider = RegionProviderChain::first_try(Some(Region::new("us-east-1")))
-        .or_default_provider()
-        .or_else(Region::new("us-east-1"));
-
-    let config = aws_config::defaults(BehaviorVersion::latest())
-        .region(region_provider)
-        .load()
-        .await;
-    let s3_client = S3Client::new(&config);
+    let s3_client = init_s3_client().await;
 
     if let Some(products) = body.products {
         put_json_object(&s3_client, "products.json", &products).await?;

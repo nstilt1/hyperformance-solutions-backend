@@ -1,8 +1,5 @@
-use shared::{aws_config, aws_sdk_s3};
-use aws_config::{meta::region::RegionProviderChain, BehaviorVersion, Region};
-use aws_sdk_s3::{
-    Client as S3Client, presigning::PresigningConfig,
-};
+use shared::{aws_sdk_s3, init_s3_client};
+use aws_sdk_s3::presigning::PresigningConfig;
 use shared::lambda_http;
 use lambda_http::{run, service_fn, Body, Error, Request, Response};
 use serde::{Deserialize, Serialize};
@@ -59,17 +56,7 @@ async fn function_handler(req: Request) -> Result<Response<Body>, Error> {
             return response(400, "Invalid json body");
         }
     };
-
-    let region_provider = RegionProviderChain::first_try(Some(Region::new("us-east-1")))
-        .or_default_provider()
-        .or_else(Region::new("us-east-1"));
-
-    let config = aws_config::defaults(BehaviorVersion::latest())
-        .region(region_provider)
-        .load()
-        .await;
-    let s3_client = S3Client::new(&config);
-
+    let s3_client = init_s3_client().await;
     let bucket = content_bucket()?;
     let cloudfront_base = std::env::var("CLOUDFRONT_BASE_URL").expect("CLOUDFRONT_BASE_URL not set");
 
